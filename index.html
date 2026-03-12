@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gift Game 🎁</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#ffb6d9;
+color:white;
+text-align:center;
+overflow:hidden;
+}
+
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+button{
+padding:15px 30px;
+font-size:20px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+background:white;
+color:#333;
+}
+
+#game{display:none;}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,100px);
+gap:20px;
+margin-top:30px;
+}
+
+.box{
+width:100px;
+height:100px;
+position:relative;
+cursor:pointer;
+}
+
+.lid{
+position:absolute;
+width:100%;
+height:40%;
+background:#ffcc00;
+top:0;
+border-radius:10px 10px 0 0;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+transition:0.5s;
+}
+
+.base{
+position:absolute;
+width:100%;
+height:65%;
+bottom:0;
+background:#ffd54f;
+border-radius:0 0 10px 10px;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+}
+
+.box.open .lid{
+transform:translateY(-45px) rotate(-15deg);
+}
+
+.content{
+opacity:0;
+transition:0.5s;
+font-size:14px;
+color:#333;
+display:flex;
+align-items:center;
+justify-content:center;
+width:100%;
+height:100%;
+}
+
+.box.open .content{
+opacity:1;
+}
+
+/* FIXED IMAGE STYLE */
+.box img{
+max-width:100%;
+max-height:100%;
+object-fit:contain;
+border-radius:8px;
+}
+
+.coin{
+position:absolute;
+font-size:20px;
+animation:fly 1s ease-out forwards;
+}
+
+@keyframes fly{
+0%{transform:translateY(0);opacity:1;}
+100%{transform:translateY(-80px);opacity:0;}
+}
+
+#result{display:none;font-size:28px;}
+#final{display:none;font-size:30px;}
+
+</style>
+</head>
+
+<body>
+
+<div id="start" class="screen">
+<h1>Click to choose your luck 🙂</h1>
+<button onclick="startGame()">Start</button>
+</div>
+
+<div id="game" class="screen">
+<h2>Choose any three to get money</h2>
+<div class="grid" id="boxes"></div>
+</div>
+
+<div id="result" class="screen">
+<h1 id="moneyText"></h1>
+</div>
+
+<div id="final" class="screen">
+<h1>Is it ok MOMMY 💋</h1>
+</div>
+
+<script>
+
+let moneyValues=[
+50000,200000,1000000,10000,500000,
+300000,700000,20000,900000,150000
+];
+
+let imageURL="https://i.ibb.co/4gw8KJb9/fank.jpg";
+let imageBoxes=[1,4,6,8];
+
+let opened=0;
+let total=0;
+
+const boxContainer=document.getElementById("boxes");
+
+moneyValues.sort(()=>Math.random()-0.5);
+
+for(let i=0;i<10;i++){
+
+let box=document.createElement("div");
+box.className="box";
+
+let lid=document.createElement("div");
+lid.className="lid";
+lid.innerHTML="🎀";
+
+let base=document.createElement("div");
+base.className="base";
+
+let content=document.createElement("div");
+content.className="content";
+
+base.appendChild(content);
+box.appendChild(lid);
+box.appendChild(base);
+
+box.onclick=function(){
+
+if(box.classList.contains("open")||opened>=3)return;
+
+box.classList.add("open");
+
+spawnCoins(box);
+
+if(imageBoxes.includes(i)){
+setTimeout(()=>{
+content.innerHTML="<img src='"+imageURL+"'>";
+},500);
+}else{
+let value=moneyValues[i];
+total+=value;
+setTimeout(()=>{
+content.innerHTML=value.toLocaleString()+" ₫";
+},500);
+}
+
+opened++;
+
+if(opened==3){
+setTimeout(showResult,2500);
+}
+
+}
+
+boxContainer.appendChild(box);
+
+}
+
+function spawnCoins(box){
+
+for(let i=0;i<6;i++){
+let coin=document.createElement("div");
+coin.className="coin";
+coin.innerText="💸";
+coin.style.left=Math.random()*70+"px";
+coin.style.top="40px";
+box.appendChild(coin);
+
+setTimeout(()=>coin.remove(),1000);
+}
+
+}
+
+function startGame(){
+document.getElementById("start").style.display="none";
+document.getElementById("game").style.display="flex";
+}
+
+function showResult(){
+
+document.getElementById("game").style.display="none";
+document.getElementById("result").style.display="flex";
+
+document.getElementById("moneyText").innerText=
+"Congratulations 🎉 You won "+total.toLocaleString()+" ₫";
+
+setTimeout(()=>{
+document.getElementById("result").style.display="none";
+document.getElementById("final").style.display="flex";
+},3000);
+
+}
+
+</script>
+
+</body>
+  </html>
